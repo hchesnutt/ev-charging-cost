@@ -80,7 +80,7 @@ jobs:
         with:
           command: >-
             pages deploy out
-            --project-name=ev-charging-cost
+            --project-name=ev-charging-cost-encinitas
             --branch=${{ github.head_ref || github.ref_name }}
             --commit-hash=${{ github.sha }}
             --commit-dirty=true

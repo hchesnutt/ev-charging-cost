@@ -102,7 +102,7 @@ CI/CD lives in `.github/workflows/deploy.yml`:
 1. Create the Pages project (skip if it already exists):
 
    ```bash
-   npx wrangler pages project create ev-charging-cost --production-branch=main
+   npx wrangler pages project create ev-charging-cost-encinitas --production-branch=main
    ```
 
 2. Create a Cloudflare API token with the **Cloudflare Pages: Edit** permission
@@ -123,8 +123,9 @@ CI/CD lives in `.github/workflows/deploy.yml`:
 
 4. Push to `main` (or run the workflow manually) and check the Actions tab.
 
-Production URL: `https://ev-charging-cost.pages.dev`. Add a custom domain under
-**Pages → your project → Custom domains**; that needs no workflow change.
+Production URL: `https://ev-charging-cost-encinitas.pages.dev`. Add a custom
+domain under **Pages → your project → Custom domains**; that needs no workflow
+change.
 
 ### Alternative: Cloudflare's Git integration
 
