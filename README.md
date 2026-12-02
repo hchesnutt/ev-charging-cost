@@ -102,7 +102,7 @@ CI/CD lives in `.github/workflows/deploy.yml`:
 1. Create the Pages project (skip if it already exists):
 
    ```bash
-   npx wrangler pages project create ev-charging-cost-encinitas --production-branch=main
+   npx wrangler pages project create ev-charging-cost-terminutt --production-branch=main
    ```
 
 2. Create a Cloudflare API token with the **Cloudflare Pages: Edit** permission
@@ -123,9 +123,16 @@ CI/CD lives in `.github/workflows/deploy.yml`:
 
 4. Push to `main` (or run the workflow manually) and check the Actions tab.
 
-Production URL: `https://ev-charging-cost-encinitas.pages.dev`. Add a custom
+Production URL: `https://ev-charging-cost-terminutt.pages.dev`. Add a custom
 domain under **Pages → your project → Custom domains**; that needs no workflow
 change.
+
+> Note: the exact hostname `ev-charging-cost.terminutt.pages.dev` is not
+> possible on Pages. A project maps 1:1 to `<project-name>.pages.dev`, and
+> `pages.dev` is Cloudflare's zone, so a nested subdomain cannot be attached as
+> a custom domain. `ev-charging-cost-terminutt.pages.dev` is the closest
+> equivalent. If you own `terminutt.dev`, add `ev-charging-cost.terminutt.dev`
+> as a custom domain instead.
 
 ### Alternative: Cloudflare's Git integration
 
