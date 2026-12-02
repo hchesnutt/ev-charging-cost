@@ -11,12 +11,6 @@ charging periods (super off-peak, off-peak, peak), two SDG&E residential plans
 driving distance and plug-in window. It also compares the same daily miles with
 an internal-combustion car at user-selected MPG and gasoline price.
 
-![Desktop view](docs/desktop.png)
-
-<p align="center">
-  <img src="docs/mobile.png" alt="Mobile view" width="320">
-</p>
-
 ## Run it
 
 ```bash
@@ -25,40 +19,6 @@ npm test          # pure calculator + tariff tests
 npm start         # http://localhost:8794
 npm run build     # single-file offline preview at dist/ev-charging-cost.html
 ```
-
-No build step and no runtime dependencies. Node 20+.
-
-## Layout
-
-```
-ev-charging-cost/
-  lib/
-    calculator.js       pure charging math (no DOM, no tariff data)
-    sdge-rates.js       SDG&E tariff data and lookup helpers
-    calculator.test.js  node:test coverage for both modules
-  public/
-    index.html          app shell
-    style.css           responsive dashboard styling
-    app.js              DOM wiring, formatting, and state
-  scripts/
-    build-standalone.mjs  inlines the modules into one offline HTML file
-  server.js             static file server + /healthz for OpenClaw Portals (default port 8794)
-```
-
-### Why the calculator is separate
-
-`lib/calculator.js` takes only numbers and returns only numbers. It does not know
-about SDG&E, the browser, formatting, or the DOM. That makes the formulas easy to
-test and reuse:
-
-- `circuitMetrics()` — continuous amps, wall kW, battery kW, miles/hour, cost/hour
-- `chargeSession()` — energy and miles delivered in a session of known length
-- `dailyRequirement()` — energy, time, monthly/yearly cost to replace a day's miles
-- `iceCost()` — gallons and fuel cost for the same miles at a given MPG and gas price
-
-`lib/sdge-rates.js` is the single place to update when SDG&E publishes a new
-tariff. The UI asks it for a plan, season, period, and rate; it never hardcodes a
-rate in a presentation file.
 
 ## Modeling assumptions
 
