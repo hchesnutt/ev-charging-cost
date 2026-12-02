@@ -2,3 +2,4 @@ node_modules/
 portal-url.txt
 .DS_Store
 *.log
+out/

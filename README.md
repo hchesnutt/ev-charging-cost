@@ -84,6 +84,63 @@ If a future plan has different period windows, add its own `periods` array
 instead of reusing `TOU_PERIODS`; the UI already reads periods from the selected
 plan.
 
+## Deploying to Cloudflare Pages
+
+The app is plain static files, so Pages only needs `public/` at `/` and
+`lib/*.js` at `/lib/`. `npm run build:pages` assembles exactly that into `out/`.
+
+CI/CD lives in `.github/workflows/deploy.yml`:
+
+1. **Check** — `npm test` on every push and pull request.
+2. **Build** — `npm run build` (single-file bundle) then `npm run build:pages`.
+3. **Deploy** — `wrangler pages deploy out`:
+   - push to `main` → production deployment;
+   - pull request → preview deployment on that branch.
+
+### One-time setup
+
+1. Create the Pages project (skip if it already exists):
+
+   ```bash
+   npx wrangler pages project create ev-charging-cost-terminutt --production-branch=main
+   ```
+
+2. Create a Cloudflare API token with the **Cloudflare Pages: Edit** permission
+   (My Profile → API Tokens → Create Token → "Edit Cloudflare Workers" template,
+   or a custom token scoped to the account with Pages: Edit).
+
+3. Add both as GitHub repository secrets:
+
+   | Secret | Value |
+   | --- | --- |
+   | `CLOUDFLARE_API_TOKEN` | the token from step 2 |
+   | `CLOUDFLARE_ACCOUNT_ID` | account ID from the Cloudflare dashboard URL |
+
+   ```bash
+   gh secret set CLOUDFLARE_API_TOKEN
+   gh secret set CLOUDFLARE_ACCOUNT_ID
+   ```
+
+4. Push to `main` (or run the workflow manually) and check the Actions tab.
+
+Production URL: `https://ev-charging-cost-terminutt.pages.dev`. Add a custom
+domain under **Pages → your project → Custom domains**; that needs no workflow
+change.
+
+> Note: the exact hostname `ev-charging-cost.terminutt.pages.dev` is not
+> possible on Pages. A project maps 1:1 to `<project-name>.pages.dev`, and
+> `pages.dev` is Cloudflare's zone, so a nested subdomain cannot be attached as
+> a custom domain. `ev-charging-cost-terminutt.pages.dev` is the closest
+> equivalent. If you own `terminutt.dev`, add `ev-charging-cost.terminutt.dev`
+> as a custom domain instead.
+
+### Alternative: Cloudflare's Git integration
+
+If you would rather not keep a workflow, connect the repo in the Cloudflare
+dashboard with build command `npm run build:pages` and output directory `out`.
+The GitHub Actions route above is better if you want tests to gate deploys and
+per-PR preview URLs.
+
 ## Portal notes
 
 The server is designed for OpenClaw Portals: it listens on `PORT` and logs
