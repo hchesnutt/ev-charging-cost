@@ -73,19 +73,35 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # wrangler reads CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID from the
+      # job env above. Calling wrangler directly avoids the extra action, which
+      # passed an empty apiToken input and shadowed those variables.
+      - name: Ensure Pages project exists
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          name=ev-charging-cost-terminutt
+          if npx --yes wrangler@4 pages project list 2>/dev/null | grep -qw "$name"; then
+            echo "project $name already exists"
+          else
+            echo "creating project $name"
+            npx --yes wrangler@4 pages project create "$name" --production-branch=main \
+              || echo "::warning::could not create $name (it may already exist)"
+          fi
+
       - name: Deploy
         id: deploy
         if: steps.check.outputs.ready == 'true'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          command: >-
-            pages deploy out
-            --project-name=ev-charging-cost-terminutt
-            --branch=${{ github.head_ref || github.ref_name }}
-            --commit-hash=${{ github.sha }}
-            --commit-dirty=true
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4 pages deploy out \
+            --project-name=ev-charging-cost-terminutt \
+            --branch="${{ github.head_ref || github.ref_name }}" \
+            --commit-hash="${{ github.sha }}" \
+            --commit-dirty=true 2>&1 | tee /tmp/deploy.log
+          url=$(grep -oE 'https://[^ ]*ev-charging-cost-terminutt\.pages\.dev' /tmp/deploy.log | tail -1 || true)
+          echo "deployment-url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Summary
-        if: steps.check.outputs.ready == 'true'
+        if: steps.check.outputs.ready == 'true' && steps.deploy.outputs.deployment-url != ''
         run: |
           echo "Deployed ${{ github.sha }} to ${{ steps.deploy.outputs.deployment-url }}" >> "$GITHUB_STEP_SUMMARY"
