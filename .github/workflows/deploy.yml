@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: Test
+  check:
+    name: Check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -38,7 +38,7 @@ jobs:
 
   deploy:
     name: Build and deploy
-    needs: test
+    needs: check
     # Skip preview deploys from forks: they have no access to the deploy secrets.
     if: >-
       github.event_name != 'pull_request' ||

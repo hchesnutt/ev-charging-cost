@@ -91,7 +91,7 @@ The app is plain static files, so Pages only needs `public/` at `/` and
 
 CI/CD lives in `.github/workflows/deploy.yml`:
 
-1. **Test** — `npm test` on every push and pull request.
+1. **Check** — `npm test` on every push and pull request.
 2. **Build** — `npm run build` (single-file bundle) then `npm run build:pages`.
 3. **Deploy** — `wrangler pages deploy out`:
    - push to `main` → production deployment;
