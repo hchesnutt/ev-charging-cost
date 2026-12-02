@@ -1,0 +1,12 @@
+{
+  "name": "ev-charging-cost",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SDG&E time-of-use EV charging cost calculator for Encinitas, California",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "build": "node scripts/build-standalone.mjs"
+  }
+}

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f1e8" />
+    <title>EV Charging Cost · Encinitas</title>
+    <meta
+      name="description"
+      content="Compare SDG&E time-of-use electricity costs for charging an EV on 120V and 240V household circuits."
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="masthead">
+        <div class="brand">
+          <span class="bolt" aria-hidden="true">⚡</span>
+          <div class="brand-copy">
+            <p class="eyebrow">Encinitas · SDG&amp;E time-of-use</p>
+            <h1>What does it cost to charge?</h1>
+            <p class="lede">
+              Pick a circuit and a charging window. See the energy, the miles, and the dollars.
+            </p>
+          </div>
+        </div>
+
+        <div class="tariff">
+          <div class="field compact">
+            <label for="planSelect">Rate plan</label>
+            <select id="planSelect"></select>
+          </div>
+          <div class="field compact">
+            <span class="label" id="seasonLabel">Season</span>
+            <div class="seg small" id="seasonToggle" role="group" aria-labelledby="seasonLabel"></div>
+          </div>
+          <p class="tariff-note" id="tariffNote"></p>
+        </div>
+      </header>
+
+      <main class="layout">
+        <aside class="rail">
+          <section class="panel">
+            <div class="panel-head">
+              <span class="step">01</span>
+              <h2>Circuit</h2>
+            </div>
+            <div id="circuitOptions" class="circuit-grid"></div>
+            <p class="hint">Continuous load is 80% of the breaker (NEC 625.42 continuous-load rule; 625.41 125% sizing).</p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <span class="step">02</span>
+              <h2>Charging window</h2>
+            </div>
+            <div id="periodOptions" class="period-list"></div>
+            <p class="hint" id="periodHint"></p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <span class="step">03</span>
+              <h2>Daily driving</h2>
+            </div>
+
+            <div class="control-row">
+              <label for="milesNumber">Miles per day</label>
+              <div class="number-wrap">
+                <input id="milesNumber" type="number" min="0" max="150" step="1" value="35" />
+                <span>mi</span>
+              </div>
+            </div>
+            <input
+              id="milesRange"
+              class="range"
+              type="range"
+              min="0"
+              max="150"
+              step="1"
+              value="35"
+              aria-label="Miles per day"
+            />
+            <div class="scale"><span>0</span><span>75</span><span>150</span></div>
+
+            <div class="control-row second">
+              <label for="hoursNumber">Plugged in for</label>
+              <div class="number-wrap">
+                <input id="hoursNumber" type="number" min="0" max="12" step="0.5" value="6" />
+                <span>hr</span>
+              </div>
+            </div>
+            <input
+              id="hoursRange"
+              class="range"
+              type="range"
+              min="0"
+              max="12"
+              step="0.5"
+              value="6"
+              aria-label="Hours plugged in"
+            />
+            <div class="scale"><span>0</span><span>6</span><span>12</span></div>
+            <p class="hint" id="windowHint"></p>
+          </section>
+
+          <details class="panel assumptions" id="assumptions">
+            <summary><span class="step">04</span> Assumptions</summary>
+            <div class="assumption-body">
+              <div class="control-row">
+                <label for="miPerKwh">Vehicle efficiency</label>
+                <div class="number-wrap">
+                  <input id="miPerKwh" type="number" min="1" max="10" step="0.1" value="3.7" />
+                  <span>mi/kWh</span>
+                </div>
+              </div>
+              <p class="hint">
+                2025 Ioniq 5 RWD Long Range: EPA 114 MPGe ≈ 3.4 mi/kWh at the wall,
+                or about 3.7 per battery kWh at 92% charging efficiency. AWD is lower
+                (~3.2 battery / 2.9 wall).
+              </p>
+
+              <div class="control-row second">
+                <label for="efficiency">Wall-to-battery efficiency</label>
+                <div class="number-wrap">
+                  <input id="efficiency" type="number" min="50" max="100" step="1" value="92" />
+                  <span>%</span>
+                </div>
+              </div>
+              <p class="hint">
+                Typical: 85% at 120V, 92% at 240V. Heat, cold, and the car's own overhead can reduce
+                this.
+              </p>
+
+              <button type="button" id="resetButton" class="reset">Reset assumptions</button>
+            </div>
+          </details>
+        </aside>
+
+        <section class="results">
+          <div class="kpi-grid" id="kpis"></div>
+
+          <div class="card-grid two">
+            <article class="card" id="sessionCard"></article>
+            <article class="card" id="dailyCard"></article>
+          </div>
+
+          <article class="card gas-card" id="gasCard">
+            <div class="gas-head">
+              <div>
+                <p class="kicker">EV vs gasoline</p>
+                <h3 id="gasHeading"></h3>
+                <p class="muted" id="gasSub"></p>
+              </div>
+              <span class="fit" id="gasVerdict"></span>
+            </div>
+
+            <div class="gas-body">
+              <div class="gas-compare" id="gasCompare"></div>
+
+              <div class="gas-controls">
+                <div class="control-row">
+                  <label for="iceMpgNumber">Gas car MPG</label>
+                  <div class="number-wrap">
+                    <input id="iceMpgNumber" type="number" min="10" max="50" step="1" value="25" />
+                    <span>mpg</span>
+                  </div>
+                </div>
+                <input
+                  id="iceMpgRange"
+                  class="range"
+                  type="range"
+                  min="10"
+                  max="50"
+                  step="1"
+                  value="25"
+                  aria-label="Gas car miles per gallon"
+                />
+                <div class="scale"><span>10</span><span>30</span><span>50</span></div>
+
+                <div class="control-row second">
+                  <label for="gasPriceNumber">Gas price per gallon</label>
+                  <div class="number-wrap">
+                    <span class="prefix">$</span>
+                    <input id="gasPriceNumber" type="number" min="2" max="10" step="0.05" value="5.50" />
+                    <span>/gal</span>
+                  </div>
+                </div>
+                <input
+                  id="gasPriceRange"
+                  class="range"
+                  type="range"
+                  min="2"
+                  max="10"
+                  step="0.05"
+                  value="5.50"
+                  aria-label="Gas price per gallon"
+                />
+                <div class="scale"><span>$2</span><span>$6</span><span>$10</span></div>
+                <p class="hint">Regular unleaded, fuel only; excludes maintenance, insurance, registration, and depreciation.</p>
+              </div>
+            </div>
+
+            <p class="card-note">Gas price is a user assumption, not a live quote. Default $5.50 reflects AAA's San Diego metro regular average ($5.4685 on Nov 30, 2026).</p>
+          </article>
+
+          <div class="card-grid two">
+            <article class="card" id="periodCard"></article>
+            <article class="card" id="circuitCard"></article>
+          </div>
+
+          <footer class="fineprint" id="fineprint"></footer>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
