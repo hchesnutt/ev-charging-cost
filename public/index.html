@@ -9,6 +9,9 @@
       name="description"
       content="Compare SDG&E time-of-use electricity costs for charging an EV on 120V and 240V household circuits."
     />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
@@ -27,7 +30,10 @@
 
         <div class="tariff">
           <div class="field compact">
-            <label for="planSelect">Rate plan</label>
+            <div class="field-label">
+              <label for="planSelect">Rate plan</label>
+              <a class="plan-link" href="#planCard">Compare plans</a>
+            </div>
             <select id="planSelect"></select>
           </div>
           <div class="field compact">
@@ -208,6 +214,27 @@
             <article class="card" id="periodCard"></article>
             <article class="card" id="circuitCard"></article>
           </div>
+
+          <article class="card plan-card" id="planCard">
+            <div class="plan-card-head">
+              <div>
+                <p class="kicker">Rate plans</p>
+                <h3>Which plan fits how you charge?</h3>
+                <p class="muted">
+                  Both plans share the same 4–9 pm peak. EV-TOU-5 discounts
+                  overnight charging deeply; TOU-DR1 keeps the peak lower but
+                  charges more overnight.
+                </p>
+              </div>
+              <span class="fit" id="planVerdict"></span>
+            </div>
+            <div class="plan-grid" id="planCards"></div>
+            <p class="card-note">
+              Costs below compare EV charging energy only and exclude TOU-DR1's
+              baseline credit. Your plan also prices the rest of your home, so
+              check your SDG&amp;E bill before switching.
+            </p>
+          </article>
 
           <footer class="fineprint" id="fineprint"></footer>
         </section>

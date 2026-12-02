@@ -14,12 +14,16 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const read = (relative) => readFile(path.join(root, relative), 'utf8');
-const [rates, calculator, app, css, html] = await Promise.all([
+const readBinary = (relative) => readFile(path.join(root, relative));
+const [rates, calculator, app, css, html, faviconSvg, faviconIco, appleIcon] = await Promise.all([
   read('lib/sdge-rates.js'),
   read('lib/calculator.js'),
   read('public/app.js'),
   read('public/style.css'),
   read('public/index.html'),
+  readBinary('public/favicon.svg'),
+  readBinary('public/favicon.ico'),
+  readBinary('public/apple-touch-icon.png'),
 ]);
 
 const withoutExports = (source) => source.replace(/^export /gm, '');
@@ -32,6 +36,18 @@ ${withoutImports(app)}
 })();`;
 
 const standalone = html
+  .replace(
+    '    <link rel="icon" href="/favicon.ico" sizes="32x32" />',
+    () => `    <link rel="icon" href="data:image/x-icon;base64,${faviconIco.toString('base64')}" sizes="32x32" />`
+  )
+  .replace(
+    '    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />',
+    () => `    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,${faviconSvg.toString('base64')}" />`
+  )
+  .replace(
+    '    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
+    () => `    <link rel="apple-touch-icon" href="data:image/png;base64,${appleIcon.toString('base64')}" />`
+  )
   .replace(
     '    <link rel="stylesheet" href="/style.css" />',
     () => `    <style>\n${css}\n    </style>`

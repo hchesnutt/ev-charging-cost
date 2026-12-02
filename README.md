@@ -11,6 +11,23 @@ charging periods (super off-peak, off-peak, peak), two SDG&E residential plans
 driving distance and plug-in window. It also compares the same daily miles with
 an internal-combustion car at user-selected MPG and gasoline price.
 
+## Choosing a rate plan
+
+The plan selector reflects the plan named on your SDG&E bill. To make the choice
+less opaque, the app also includes a live **Rate plans** comparison card:
+
+- **EV-TOU-5** is the EV plan. Super off-peak charging is very cheap, but power
+  used from 4–9 pm is the most expensive of the two plans.
+- **TOU-DR1** is the standard residential plan. It has a gentler peak rate but
+  no deep overnight EV discount.
+
+The comparison card shows each plan's three current-season rates and the daily
+and yearly EV charging cost at your current miles, circuit, and charging period.
+It also highlights which plan is cheaper for that charging pattern and lets you
+switch plans without returning to the header. The comparison covers EV charging
+energy only; a plan also prices the rest of the home, so check the bill before
+switching.
+
 ## Run it
 
 ```bash
@@ -76,7 +93,8 @@ Both plans share the same clock in this tariff cycle:
 
 ## Updating rates
 
-1. Edit only `lib/sdge-rates.js` (rates, effective date, plan note, source URL).
+1. Edit only `lib/sdge-rates.js` (rates, effective date, plan note, plan-guide
+   copy, source URL).
 2. Run `npm test`.
 3. Reload the app. The UI reads the new data automatically.
 

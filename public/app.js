@@ -492,6 +492,79 @@ function render() {
     <p class="card-note">Green row uses your selected circuit's current efficiency; other rows use each circuit's typical efficiency. Times assume ${state.miPerKwh} mi per battery kWh.</p>
   `;
 
+  const planRows = RATE_PLANS.map((candidate) => {
+    const candidateRate = rateFor(candidate.id, season.id, period.id);
+    const candidateDaily = dailyRequirement({
+      miles: state.milesPerDay,
+      miPerKwh: state.miPerKwh,
+      efficiency,
+      wallKw: metrics.wallKw,
+      ratePerKwh: candidateRate,
+    });
+    return {
+      plan: candidate,
+      daily: candidateDaily,
+    };
+  });
+  const cheapestPlan = planRows.reduce((best, row) =>
+    row.daily.costPerDay < best.daily.costPerDay ? row : best
+  );
+  const priciestPlan = planRows.reduce((worst, row) =>
+    row.daily.costPerDay > worst.daily.costPerDay ? row : worst
+  );
+  const planSavingsPerYear =
+    (priciestPlan.daily.costPerDay - cheapestPlan.daily.costPerDay) * 365;
+
+  $('#planVerdict').className = 'fit good';
+  if (state.milesPerDay === 0) {
+    $('#planVerdict').className = 'fit';
+    $('#planVerdict').textContent = 'Add miles to compare plans';
+  } else if (planSavingsPerYear < 5) {
+    $('#planVerdict').className = 'fit';
+    $('#planVerdict').textContent = 'Both plans cost about the same here';
+  } else {
+    $('#planVerdict').textContent = `${cheapestPlan.plan.label} costs ${money0.format(
+      planSavingsPerYear
+    )}/yr less for this charging pattern`;
+  }
+
+  $('#planCards').innerHTML = planRows
+    .map((row) => {
+      const selected = row.plan.id === state.planId;
+      return `<article class="plan-option ${selected ? 'selected' : ''}">
+        <div class="plan-option-head">
+          <div class="plan-name">
+            <h4>${row.plan.label}</h4>
+            <span class="plan-badge">${row.plan.badge}</span>
+          </div>
+          <button type="button" class="plan-use" data-plan="${row.plan.id}" ${
+            selected ? 'disabled' : ''
+          }>${selected ? 'Selected' : 'Use this plan'}</button>
+        </div>
+        <p class="plan-tagline">${row.plan.tagline}</p>
+        <div class="plan-rates">
+          ${row.plan.periods
+            .map((candidate) => {
+              const candidateRate = rateFor(row.plan.id, season.id, candidate.id);
+              return `<div class="${candidate.id === period.id ? 'current' : ''}">
+                <span>${candidate.shortLabel}</span>
+                <strong>${rateCents(candidateRate)}</strong>
+              </div>`;
+            })
+            .join('')}
+        </div>
+        <div class="plan-cost">
+          <span>${fmt0.format(state.milesPerDay)} mi/day charged ${period.shortLabel.toLowerCase()}</span>
+          <strong>${money2.format(row.daily.costPerDay)}<em>/day · ${money0.format(
+            row.daily.costPerYear
+          )}/yr</em></strong>
+        </div>
+        <p class="plan-detail"><strong>Best for</strong> ${row.plan.bestFor}</p>
+        <p class="plan-detail watch"><strong>Watch out</strong> ${row.plan.watchOut}</p>
+      </article>`;
+    })
+    .join('');
+
   $('#fineprint').innerHTML = `
     <p><strong>Rates.</strong> ${plan.label} total electric rates effective ${formatDate(
       plan.effective
@@ -513,13 +586,23 @@ function render() {
 
 /* ------------------------------------------------------------------ events */
 
-$('#planSelect').addEventListener('change', (event) => {
-  state.planId = event.target.value;
+function selectPlan(planId) {
+  state.planId = planId;
   if (!getPlan(state.planId).periods.some((period) => period.id === state.periodId)) {
     state.periodId = getPlan(state.planId).periods[0].id;
   }
   saveState();
   render();
+}
+
+$('#planSelect').addEventListener('change', (event) => {
+  selectPlan(event.target.value);
+});
+
+$('#planCards').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-plan]');
+  if (!button) return;
+  selectPlan(button.dataset.plan);
 });
 
 $('#seasonToggle').addEventListener('click', (event) => {
