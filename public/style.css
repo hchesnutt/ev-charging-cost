@@ -225,6 +225,18 @@ summary:focus-visible {
   text-align: right;
 }
 
+.tariff-note a {
+  color: var(--green-deep);
+  font-weight: 700;
+  text-decoration-color: rgba(20, 97, 74, 0.35);
+  text-underline-offset: 2px;
+}
+
+.tariff-provider {
+  color: var(--ink-soft);
+  font-weight: 800;
+}
+
 /* ------------------------------------------------------------------ layout */
 
 .layout {
@@ -1132,6 +1144,29 @@ td.warn {
   margin-top: 16px;
 }
 
+.plan-source {
+  padding: 8px 11px;
+  margin: 13px 0 0;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--green) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--green) 22%, var(--line));
+  border-radius: 9px;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.plan-source strong {
+  color: var(--ink-soft);
+  font-weight: 800;
+}
+
+.plan-source a,
+.plan-source-link a {
+  color: var(--green-deep);
+  text-decoration-color: rgba(20, 97, 74, 0.35);
+  text-underline-offset: 2px;
+}
+
 .plan-option {
   padding: 15px;
   background: #fbf8f1;
@@ -1288,6 +1323,15 @@ td.warn {
   color: var(--muted);
   font-size: 10px;
   line-height: 1.45;
+}
+
+.plan-source-link {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  font-size: 9.5px;
+  line-height: 1.4;
 }
 
 .plan-detail strong {
