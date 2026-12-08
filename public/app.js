@@ -247,9 +247,13 @@ function render() {
     if (rateEl) rateEl.textContent = rateCents(rateFor(plan.id, season.id, id));
   });
 
-  $('#tariffNote').textContent = `${season.label} rates · effective ${formatDate(
+  $('#tariffNote').innerHTML = `<span class="tariff-provider">SDG&amp;E ${
+    plan.label
+  }</span> ${season.label} total rates · effective ${formatDate(
     plan.effective
-  )} · ${money2.format(plan.baseServiceChargePerDay)}/day base charge excluded`;
+  )} · <a href="${plan.source.url}" target="_blank" rel="noopener">rate source (PDF)</a> · ${money2.format(
+    plan.baseServiceChargePerDay
+  )}/day base charge excluded`;
 
   $('#periodHint').textContent = `${period.windows}. Assumes the whole session lands in this period.`;
 
@@ -515,6 +519,13 @@ function render() {
   const planSavingsPerYear =
     (priciestPlan.daily.costPerDay - cheapestPlan.daily.costPerDay) * 365;
 
+  $('#planSource').innerHTML = `<strong>Source: SDG&amp;E.</strong> Rates below are ${season.label.toLowerCase()} totals from SDG&amp;E's published residential total-rates tables, effective ${formatDate(
+    plan.effective
+  )}: ${RATE_PLANS.map(
+    (candidate) =>
+      `<a href="${candidate.source.url}" target="_blank" rel="noopener">${candidate.label} table (PDF)</a>`
+  ).join(' · ')}.`;
+
   $('#planVerdict').className = 'fit good';
   if (state.milesPerDay === 0) {
     $('#planVerdict').className = 'fit';
@@ -559,6 +570,9 @@ function render() {
             row.daily.costPerYear
           )}/yr</em></strong>
         </div>
+        <p class="plan-source-link">SDG&amp;E ${row.plan.label} total rates, effective ${formatDate(
+          row.plan.effective
+        )} · <a href="${row.plan.source.url}" target="_blank" rel="noopener">source (PDF)</a></p>
         <p class="plan-detail"><strong>Best for</strong> ${row.plan.bestFor}</p>
         <p class="plan-detail watch"><strong>Watch out</strong> ${row.plan.watchOut}</p>
       </article>`;

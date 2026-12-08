@@ -240,6 +240,18 @@ summary:focus-visible {
   text-align: right;
 }
 
+.tariff-note a {
+  color: var(--green-deep);
+  font-weight: 700;
+  text-decoration-color: rgba(20, 97, 74, 0.35);
+  text-underline-offset: 2px;
+}
+
+.tariff-provider {
+  color: var(--ink-soft);
+  font-weight: 800;
+}
+
 /* ------------------------------------------------------------------ layout */
 
 .layout {
@@ -1147,6 +1159,29 @@ td.warn {
   margin-top: 16px;
 }
 
+.plan-source {
+  padding: 8px 11px;
+  margin: 13px 0 0;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--green) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--green) 22%, var(--line));
+  border-radius: 9px;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.plan-source strong {
+  color: var(--ink-soft);
+  font-weight: 800;
+}
+
+.plan-source a,
+.plan-source-link a {
+  color: var(--green-deep);
+  text-decoration-color: rgba(20, 97, 74, 0.35);
+  text-underline-offset: 2px;
+}
+
 .plan-option {
   padding: 15px;
   background: #fbf8f1;
@@ -1303,6 +1338,15 @@ td.warn {
   color: var(--muted);
   font-size: 10px;
   line-height: 1.45;
+}
+
+.plan-source-link {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  font-size: 9.5px;
+  line-height: 1.4;
 }
 
 .plan-detail strong {
@@ -1551,7 +1595,7 @@ td.warn {
         <div class="tariff">
           <div class="field compact">
             <div class="field-label">
-              <label for="planSelect">Rate plan</label>
+              <label for="planSelect">SDG&amp;E rate plan</label>
               <a class="plan-link" href="#planCard">Compare plans</a>
             </div>
             <select id="planSelect"></select>
@@ -1738,21 +1782,23 @@ td.warn {
           <article class="card plan-card" id="planCard">
             <div class="plan-card-head">
               <div>
-                <p class="kicker">Rate plans</p>
+                <p class="kicker">SDG&amp;E rate plans</p>
                 <h3>Which plan fits how you charge?</h3>
                 <p class="muted">
-                  Both plans share the same 4–9 pm peak. EV-TOU-5 discounts
-                  overnight charging deeply; TOU-DR1 keeps the peak lower but
-                  charges more overnight.
+                  Both are SDG&amp;E residential time-of-use tariffs and share the
+                  same 4–9 pm peak. EV-TOU-5 discounts overnight charging deeply;
+                  TOU-DR1 keeps the peak lower but charges more overnight.
                 </p>
               </div>
               <span class="fit" id="planVerdict"></span>
             </div>
+            <p class="plan-source" id="planSource"></p>
             <div class="plan-grid" id="planCards"></div>
             <p class="card-note">
               Costs below compare EV charging energy only and exclude TOU-DR1's
               baseline credit. Your plan also prices the rest of your home, so
-              check your SDG&amp;E bill before switching.
+              check your SDG&amp;E bill before switching. Rates come from SDG&amp;E's
+              published total-rates tables, not from a live price feed.
             </p>
           </article>
 
@@ -2401,9 +2447,13 @@ function render() {
     if (rateEl) rateEl.textContent = rateCents(rateFor(plan.id, season.id, id));
   });
 
-  $('#tariffNote').textContent = `${season.label} rates · effective ${formatDate(
+  $('#tariffNote').innerHTML = `<span class="tariff-provider">SDG&amp;E ${
+    plan.label
+  }</span> ${season.label} total rates · effective ${formatDate(
     plan.effective
-  )} · ${money2.format(plan.baseServiceChargePerDay)}/day base charge excluded`;
+  )} · <a href="${plan.source.url}" target="_blank" rel="noopener">rate source (PDF)</a> · ${money2.format(
+    plan.baseServiceChargePerDay
+  )}/day base charge excluded`;
 
   $('#periodHint').textContent = `${period.windows}. Assumes the whole session lands in this period.`;
 
@@ -2669,6 +2719,13 @@ function render() {
   const planSavingsPerYear =
     (priciestPlan.daily.costPerDay - cheapestPlan.daily.costPerDay) * 365;
 
+  $('#planSource').innerHTML = `<strong>Source: SDG&amp;E.</strong> Rates below are ${season.label.toLowerCase()} totals from SDG&amp;E's published residential total-rates tables, effective ${formatDate(
+    plan.effective
+  )}: ${RATE_PLANS.map(
+    (candidate) =>
+      `<a href="${candidate.source.url}" target="_blank" rel="noopener">${candidate.label} table (PDF)</a>`
+  ).join(' · ')}.`;
+
   $('#planVerdict').className = 'fit good';
   if (state.milesPerDay === 0) {
     $('#planVerdict').className = 'fit';
@@ -2713,6 +2770,9 @@ function render() {
             row.daily.costPerYear
           )}/yr</em></strong>
         </div>
+        <p class="plan-source-link">SDG&amp;E ${row.plan.label} total rates, effective ${formatDate(
+          row.plan.effective
+        )} · <a href="${row.plan.source.url}" target="_blank" rel="noopener">source (PDF)</a></p>
         <p class="plan-detail"><strong>Best for</strong> ${row.plan.bestFor}</p>
         <p class="plan-detail watch"><strong>Watch out</strong> ${row.plan.watchOut}</p>
       </article>`;
